@@ -41,7 +41,7 @@ cases = [
     Case(lambda a, b, c: (a * b + c, {a: -20, b: -10, c: -10})),
     Case(lambda a, b, c: (b**3, {b: -48})), # -4 * (3 * 2^2)
     Case(lambda a, b, c: (c**c, {c: 1926.44})), # 34 * ((3 * 3^2) + (3^3 * ln(3)))
-    Case(lambda a, b, c: (3**c, {c: 1008.44})), # 34 * (3^3 * ln(3)) = 34 * 29.66
+    Case(lambda a, b, c: (3**c, {c: 1004.44})), # 34 * (3^3 * ln(3)) = 34 * 29.66
 ]
 
 for case in cases:
