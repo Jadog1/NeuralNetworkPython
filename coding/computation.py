@@ -10,7 +10,6 @@ class Computation:
         self.gradient = None
         self.link = link
         self.partials = partials
-        self.parents = []
         self.is_constant = is_constant
 
     def backpropagate(self, loss_grad: float):
@@ -33,10 +32,7 @@ class Computation:
     def _manage_relationship(self, other, op: str, parent_val: Callable[["Computation", "Computation"],[]], partials: Callable[["Computation", "Computation"], [tuple]]):
         if (not isinstance(other, Computation)):
             other = Computation(other, is_constant=True)
-        parent = Computation(parent_val(self, other), label=op, link=(self, other), partials=partials(self, other))
-        self.parents.append(parent)
-        other.parents.append(parent)
-        return parent
+        return Computation(parent_val(self, other), label=op, link=(self, other), partials=partials(self, other))
     
     def __str__(self):
         return str(self.value)
@@ -102,6 +98,7 @@ class Computation:
     def __ge__(self, other): return self.value >= v if (v := self._val(other)) is not NotImplemented else NotImplemented
     def __hash__(self): return id(self)
 
+
 def find_outputs(start: Computation) -> tuple[list[Computation], list[Computation]]:
     """Walk both directions from any node and return the final results.
     Created with AI to help with visualization and debugging
@@ -116,10 +113,8 @@ def find_outputs(start: Computation) -> tuple[list[Computation], list[Computatio
             continue
         seen.add(node)
 
-        if not node.parents:
-            outputs.append(node)
+        outputs.append(node)
 
-        stack.extend(node.parents)
         stack.extend(child for child in node.link if child is not None)
 
     return outputs, list(seen)
